@@ -33,7 +33,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!ALLOWED.has(path)) return res.status(404).json({ detail: "Unknown engine endpoint." });
 
   const base = process.env.PAPERORCHESTRA_ENGINE_URL?.replace(/\/$/, "");
-  if (!base) return res.status(503).json({ detail: "Engine service is not configured. Deploy the backend to Railway and set PAPERORCHESTRA_ENGINE_URL in Vercel." });
+  if (!base) return res.status(503).json({ detail: "Engine service is not configured. Deploy the backend to Render and set PAPERORCHESTRA_ENGINE_URL in Vercel." });
 
   if (path === "health" && req.method === "GET") {
     try {
