@@ -2,8 +2,11 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 const ALLOWED = new Set(["generate-plot", "compile-latex", "health"]);
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const raw = req.query.path;
-  const segments = (Array.isArray(raw) ? raw : [raw]).flatMap((value) => String(value || "").split("/")).filter(Boolean);
+  const pathname = new URL(req.url || "/", "http://localhost").pathname;
+  const marker = "/api/engine/";
+  const markerIndex = pathname.lastIndexOf(marker);
+  const suffix = markerIndex >= 0 ? pathname.slice(markerIndex + marker.length) : "";
+  const segments = suffix.split("/").filter(Boolean);
   const path = segments[segments.length - 1] || "";
   if (!ALLOWED.has(path)) return res.status(404).json({ detail: "Unknown engine endpoint." });
 
@@ -23,9 +26,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const token = process.env.PAPERORCHESTRA_ENGINE_TOKEN;
   if (!token) return res.status(503).json({ detail: "PAPERORCHESTRA_ENGINE_TOKEN is not configured in Vercel." });
   try {
+    const forwarded = req.headers["x-forwarded-for"];
+    const clientIp = Array.isArray(forwarded) ? forwarded.join(",") : typeof forwarded === "string" ? forwarded : undefined;
     const r = await fetch(base + "/api/" + path, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...(clientIp ? { "X-Forwarded-For": clientIp } : {}) },
       body: JSON.stringify(req.body ?? {}),
       signal: AbortSignal.timeout(path === "compile-latex" ? 55000 : 25000)
     });
