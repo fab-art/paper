@@ -5,6 +5,11 @@ on:
     branches:
       - "feat/independent-research-factory-rebuild"
       - "feat/phase10-plan-orchestrate"
+      - "feat/phase11-systematic-reviews"
+      - "feat/phase12-scientific-audit-publication"
+      - "feat/phase13-publish-workspaces"
+      - "feat/phase14-collaboration-settings"
+      - "fix/research-factory-preview-integration"
     paths:
       - "apps/web/**"
       - "frontend/src/lib/**"
@@ -12,7 +17,8 @@ on:
       - ".github/workflows/research-factory-web.yml"
   pull_request:
     branches:
-      - "feat/independent-research-factory-rebuild"
+      - "feat/phase14-collaboration-settings"
+      - "fix/research-factory-preview-integration"
     paths:
       - "apps/web/**"
       - "frontend/src/lib/**"
@@ -67,4 +73,3 @@ jobs:
 
       - name: Run existing repository regression suite
         run: npm run test:regression
-

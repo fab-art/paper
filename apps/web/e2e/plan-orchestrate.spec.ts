@@ -76,3 +76,37 @@ test.describe("Plan & Orchestrate", () => {
     }
   });
 });
+
+
+test.describe("Phase 11–14 workspaces", () => {
+  test("opens each migrated workspace without client runtime errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+
+    const workspaces = [
+      ["/systematic-reviews", "Systematic Reviews"],
+      ["/quality", "Scientific Audit"],
+      ["/publication", "Publication"],
+      ["/collaboration", "Collaboration"],
+      ["/settings", "Settings"]
+    ] as const;
+
+    for (const [path, title] of workspaces) {
+      await page.goto(path);
+      await expect(page.locator("main")).toBeVisible();
+      await expect(page.locator("main h1").first()).toHaveText(title);
+      await expect(page.locator("main")).not.toContainText("WORKSPACE MIGRATION");
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("keeps the new workspaces usable on a narrow viewport", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const path of ["/systematic-reviews", "/quality", "/publication", "/collaboration", "/settings"]) {
+      await page.goto(path);
+      await expect(page.locator("main")).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(overflow, path + " should not cause page-level horizontal overflow").toBe(false);
+    }
+  });
+});
