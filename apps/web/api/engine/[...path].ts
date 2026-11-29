@@ -3,7 +3,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 const ALLOWED = new Set(["generate-plot", "compile-latex", "health"]);
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const raw = req.query.path;
-  const segments = (Array.isArray(raw) ? raw : String(raw || "").split("/")).filter(Boolean);
+  const segments = (Array.isArray(raw) ? raw : [raw]).flatMap((value) => String(value || "").split("/")).filter(Boolean);
   const path = segments[segments.length - 1] || "";
   if (!ALLOWED.has(path)) return res.status(404).json({ detail: "Unknown engine endpoint." });
 
