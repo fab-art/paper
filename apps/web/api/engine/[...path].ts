@@ -29,7 +29,8 @@ async function enforceRateLimit(req: VercelRequest, path: string) {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const raw = req.query.path;
-  const path = Array.isArray(raw) ? raw.join("/") : String(raw || "");
+  const segments = (Array.isArray(raw) ? raw : String(raw || "").split("/")).filter(Boolean);
+  const path = segments[segments.length - 1] || "";
   if (!ALLOWED.has(path)) return res.status(404).json({ detail: "Unknown engine endpoint." });
 
   const base = process.env.PAPERORCHESTRA_ENGINE_URL?.replace(/\/$/, "");
